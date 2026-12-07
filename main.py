@@ -57,7 +57,7 @@ while running:
         if event.type == pygame.QUIT:
             running = False
         if event.type == pygame.KEYDOWN:
-            if event.key == pygame.K_SPACE and (on_ground == True):
+            if event.key == pygame.K_SPACE and on_ground == True and current == "playing":
                 toast_speed = -12
                 on_ground = False
             elif event.key == pygame.K_r and current == "game over":
@@ -95,7 +95,6 @@ while running:
             toast_speed = 0
             on_ground = True
         if toast.colliderect(obstacle):
-            print("hit")
             current = "game over"
         if obstacle_x <= -50:
             obstacle_x = 1000
