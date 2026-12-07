@@ -75,7 +75,10 @@ while running:
     
     toast = pygame.Rect(100, toast_y, 50, 50)
     pygame.draw.rect(screen, "orange", toast)
-    
+
+    if toast.colliderect(obstacle):
+        print("hit")
+
     toast_bottom = (toast_y + 50)
     if (toast_bottom >= GROUND_Y):
         toast_y = GROUND_Y - 50
