@@ -45,6 +45,7 @@ current = "menu"
 
 toast_y = 50
 toast_speed = 0
+on_ground = False
 GROUND_Y  = 450
 GRAVITY = 0.5
 
@@ -53,6 +54,10 @@ while running:
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
             running = False
+        if event.type == pygame.KEYDOWN:
+            if event.key == pygame.K_SPACE and (on_ground == True):
+                toast_speed = -12
+                on_ground = False
 
     toast_speed += GRAVITY
     toast_y += toast_speed
@@ -66,6 +71,7 @@ while running:
     if (toast_bottom >= GROUND_Y):
         toast_y = GROUND_Y - 50
         toast_speed = 0
+        on_ground = True
 
     pygame.display.flip()
 
