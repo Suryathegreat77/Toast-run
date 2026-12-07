@@ -66,16 +66,16 @@ while running:
                 obstacle_x = 1000
                 on_ground = False
                 current = "playing"
-            elif event.key == pygame.K_ESCAPE and current == "game over" and current == "paused":
+            elif event.key == pygame.K_ESCAPE and (current == "game over" or current == "paused"):
                 current = "menu"
+                toast_y = 50
+                toast_speed = 0
+                obstacle_x = 1000
+                on_ground = False
             elif event.key == pygame.K_ESCAPE and current == "playing":
                 current = "paused"
-            elif event.key == pygame.K_RETURN and current == "menu":
+            elif event.key == pygame.K_RETURN and (current == "menu" or current == "paused"):
                 current = "playing"
-
-
-    if obstacle_x == -50:
-        obstacle_x = 1000
 
     screen.fill("skyblue")
     
@@ -97,13 +97,21 @@ while running:
         if toast.colliderect(obstacle):
             print("hit")
             current = "game over"
+        if obstacle_x <= -50:
+            obstacle_x = 1000
+
+    if current == "menu":
+        textdraw("TOAST RUN", 512, 250, "lightyellow", scale=6)
+        textdraw("Press ENTER To START the Game", 512, 320, "white")
 
     if current == "paused":
-        pass
+        textdraw("GamE PauSeD !", 512, 250, "lightyellow")
+        textdraw("Press ESC to REturN TO MenU", 512, 320, "white")
+        textdraw("Press EnTER To CONtInUe", 512, 400, "white")
 
     if current == "game over":
-        textdraw("GAme OvER !", 250, 150, "red")
-        textdraw("Press R To Restart", 512, 100, "white")
+        textdraw("GAme OvER !", 512, 250, "red")
+        textdraw("Press R To Restart", 512, 320, "white")
 
     pygame.display.flip()
 
