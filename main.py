@@ -40,6 +40,7 @@ else:
 running = True
 
 score = 0
+high_score = 0
 
 current = "menu"
 
@@ -99,6 +100,8 @@ while running:
             on_ground = True
         if toast.colliderect(obstacle):
             current = "game over"
+            if (score > high_score):
+                high_score = score
         if obstacle_x <= -50:
             obstacle_x = 1000
 
