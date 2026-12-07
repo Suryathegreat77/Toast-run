@@ -43,13 +43,29 @@ score = 0
 
 current = "menu"
 
+toast_y = 50
+toast_speed = 0
+GROUND_Y  = 450
+GRAVITY = 0.5
+
 while running:
 
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
             running = False
 
+    toast_speed += GRAVITY
+    toast_y += toast_speed
+
     screen.fill("skyblue")
+
+    toast = pygame.Rect(100, toast_y, 50, 50)
+    pygame.draw.rect(screen, "orange", toast)
+    
+    toast_bottom = (toast_y + 50)
+    if (toast_bottom >= GROUND_Y):
+        toast_y = GROUND_Y - 50
+        toast_speed = 0
 
     pygame.display.flip()
 
