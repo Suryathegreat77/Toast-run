@@ -66,12 +66,14 @@ while running:
                 obstacle_x = 1000
                 on_ground = False
                 current = "playing"
+                score = 0
             elif event.key == pygame.K_ESCAPE and (current == "game over" or current == "paused"):
                 current = "menu"
                 toast_y = 50
                 toast_speed = 0
                 obstacle_x = 1000
                 on_ground = False
+                score = 0
             elif event.key == pygame.K_ESCAPE and current == "playing":
                 current = "paused"
             elif event.key == pygame.K_RETURN and (current == "menu" or current == "paused"):
@@ -89,6 +91,7 @@ while running:
         toast_speed += GRAVITY
         toast_y += toast_speed
         obstacle_x -= game_speed
+        score += 0.1
         toast_bottom = (toast_y + 50)
         if (toast_bottom >= GROUND_Y):
             toast_y = GROUND_Y - 50
@@ -98,6 +101,8 @@ while running:
             current = "game over"
         if obstacle_x <= -50:
             obstacle_x = 1000
+
+    textdraw(f"Score : {int(score)}", 100, 40, "white")
 
     if current == "menu":
         textdraw("TOAST RUN", 512, 250, "lightyellow", scale=6)
