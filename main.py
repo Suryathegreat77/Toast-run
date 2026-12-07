@@ -48,6 +48,8 @@ toast_speed = 0
 on_ground = False
 GROUND_Y  = 450
 GRAVITY = 0.5
+obstacle_x = 1000
+game_speed = 6
 
 while running:
 
@@ -61,9 +63,16 @@ while running:
 
     toast_speed += GRAVITY
     toast_y += toast_speed
+    obstacle_x -= game_speed
+
+    if obstacle_x == -50:
+        obstacle_x = 1000
 
     screen.fill("skyblue")
-
+    
+    obstacle = pygame.Rect(obstacle_x, 400, 50, 50)
+    pygame.draw.rect(screen, "blue", obstacle)
+    
     toast = pygame.Rect(100, toast_y, 50, 50)
     pygame.draw.rect(screen, "orange", toast)
     
