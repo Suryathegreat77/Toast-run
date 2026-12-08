@@ -40,7 +40,15 @@ else:
 running = True
 
 score = 0
+
+SCORE_FILE = os.path.join(base, "highscore.json") 
+
 high_score = 0
+try:
+    with open(SCORE_FILE) as f:
+        high_score = json.load(f)
+except FileNotFoundError:
+    pass
 
 current = "menu"
 
@@ -102,6 +110,8 @@ while running:
             current = "game over"
             if (score > high_score):
                 high_score = score
+                with open(SCORE_FILE, "w") as f:
+                    json.dump(int(high_score), f)
         if obstacle_x <= -50:
             obstacle_x = 1000
 
@@ -119,6 +129,7 @@ while running:
     if current == "game over":
         textdraw("GAme OvER !", 512, 250, "red")
         textdraw("Press R To Restart", 512, 320, "white")
+        textdraw(f"Best: {int(high_score)}", 512, 390, "white")
 
     pygame.display.flip()
 
