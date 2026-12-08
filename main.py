@@ -66,6 +66,8 @@ dragging = False
 track = pygame.Rect(212, 480, 600, 10)
 knob = pygame.Rect(212, 470, 30, 30)
 
+obstacles = [1100, 1600, 2100]
+
 while running:
 
     for event in pygame.event.get():
@@ -117,7 +119,10 @@ while running:
     
     toast = pygame.Rect(100, toast_y, 50, 50)
     pygame.draw.rect(screen, "orange", toast)
-
+    
+    for x in obstacles:
+        pygame.draw.rect(screen, "pink", (pygame.Rect(x, 400, 50, 50)))
+    
     if current == "playing":
         game_speed = crank + 4
         toast_speed += GRAVITY
@@ -135,9 +140,12 @@ while running:
                 high_score = score
                 with open(SCORE_FILE, "w") as f:
                     json.dump(int(high_score), f)
+        for i in range(len(obstacles)):
+            obstacles[i] -= game_speed
+            if obstacles[i] <= -50:
+                obstacles[i] = max(obstacles) + random.randint(300, 700)
         if obstacle_x <= -50:
-            obstacle_x = random.randint(1000, 1600)
-
+            obstacle_x = random.randint(300, 700)
     textdraw(f"Score : {int(score)}", 100, 40, "white")
 
     if current == "menu":
