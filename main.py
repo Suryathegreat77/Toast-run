@@ -103,6 +103,10 @@ while running:
                         knob.right = track.right
                     if knob.left < track.left:
                         knob.left = track.left
+
+                    fraction = (knob.left - track.left)/(track.width - knob.width)
+                    crank = round((fraction * 10) + 1)
+
         if event.type == pygame.MOUSEBUTTONUP:
             dragging = False
 
@@ -140,6 +144,7 @@ while running:
         textdraw("Press ENTER To START the Game", 512, 320, "white")
         pygame.draw.rect(screen, "red", track)
         pygame.draw.rect(screen, "black", knob)
+        textdraw(f"CRANK: {crank}", 512, 420, "white")
 
     if current == "paused":
         textdraw("GamE PauSeD !", 512, 250, "lightyellow")
