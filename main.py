@@ -60,6 +60,12 @@ GRAVITY = 0.5
 obstacle_x = 1000
 game_speed = 6
 
+crank = 1
+dragging = False
+
+track = pygame.Rect(212, 480, 600, 10)
+knob = pygame.Rect(212, 470, 30, 30)
+
 while running:
 
     for event in pygame.event.get():
@@ -120,6 +126,8 @@ while running:
     if current == "menu":
         textdraw("TOAST RUN", 512, 250, "lightyellow", scale=6)
         textdraw("Press ENTER To START the Game", 512, 320, "white")
+        pygame.draw.rect(screen, "red", track)
+        pygame.draw.rect(screen, "black", knob)
 
     if current == "paused":
         textdraw("GamE PauSeD !", 512, 250, "lightyellow")
