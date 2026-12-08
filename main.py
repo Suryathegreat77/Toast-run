@@ -56,7 +56,7 @@ toast_y = 50
 toast_speed = 0
 on_ground = False
 GROUND_Y  = 450
-GRAVITY = 0.5
+GRAVITY = 1.2
 game_speed = 6
 
 crank = 1
@@ -74,7 +74,7 @@ while running:
             running = False
         if event.type == pygame.KEYDOWN:
             if event.key == pygame.K_SPACE and on_ground == True and current == "playing":
-                toast_speed = -12
+                toast_speed = -19
                 on_ground = False
             elif event.key == pygame.K_r and current == "game over":
                 toast_y = 50
@@ -120,7 +120,7 @@ while running:
         pygame.draw.rect(screen, "pink", (pygame.Rect(x, 400, 50, 50)))
     
     if current == "playing":
-        game_speed = crank + 4
+        game_speed = crank + 7
         toast_speed += GRAVITY
         toast_y += toast_speed
         score += 0.1
@@ -132,7 +132,7 @@ while running:
         for i in range(len(obstacles)):
             obstacles[i] -= game_speed
             if obstacles[i] <= -50:
-                obstacles[i] = max(obstacles) + random.randint(300, 700)
+                obstacles[i] = max(obstacles) + random.randint((game_speed * 45), (game_speed * 45 + 400))
             block = pygame.Rect(obstacles[i], 400, 50, 50)
             if toast.colliderect(block):
                 current = "game over"
