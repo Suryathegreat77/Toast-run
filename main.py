@@ -112,6 +112,8 @@ while running:
             dragging = False
 
     screen.fill("skyblue")
+    ground = pygame.Rect(0, GROUND_Y, 1024, 126)
+    pygame.draw.rect(screen, "saddlebrown", ground)
     
     toast = pygame.Rect(100, toast_y, 50, 50)
     pygame.draw.rect(screen, "orange", toast)
