@@ -119,6 +119,7 @@ while running:
     pygame.draw.rect(screen, "orange", toast)
 
     if current == "playing":
+        game_speed = crank + 4
         toast_speed += GRAVITY
         toast_y += toast_speed
         obstacle_x -= game_speed
@@ -135,7 +136,7 @@ while running:
                 with open(SCORE_FILE, "w") as f:
                     json.dump(int(high_score), f)
         if obstacle_x <= -50:
-            obstacle_x = 1000
+            obstacle_x = random.randint(1000, 1600)
 
     textdraw(f"Score : {int(score)}", 100, 40, "white")
 
