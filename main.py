@@ -57,7 +57,6 @@ toast_speed = 0
 on_ground = False
 GROUND_Y  = 450
 GRAVITY = 0.5
-obstacle_x = 1000
 game_speed = 6
 
 crank = 1
@@ -80,17 +79,17 @@ while running:
             elif event.key == pygame.K_r and current == "game over":
                 toast_y = 50
                 toast_speed = 0
-                obstacle_x = 1000
                 on_ground = False
                 current = "playing"
                 score = 0
+                obstacles = [1100, 1600, 2100]
             elif event.key == pygame.K_ESCAPE and (current == "game over" or current == "paused"):
                 current = "menu"
                 toast_y = 50
                 toast_speed = 0
-                obstacle_x = 1000
                 on_ground = False
                 score = 0
+                obstacles = [1100, 1600, 2100]
             elif event.key == pygame.K_ESCAPE and current == "playing":
                 current = "paused"
             elif event.key == pygame.K_RETURN and (current == "menu" or current == "paused"):
@@ -114,9 +113,6 @@ while running:
 
     screen.fill("skyblue")
     
-    obstacle = pygame.Rect(obstacle_x, 400, 50, 50)
-    pygame.draw.rect(screen, "blue", obstacle)
-    
     toast = pygame.Rect(100, toast_y, 50, 50)
     pygame.draw.rect(screen, "orange", toast)
     
@@ -127,25 +123,24 @@ while running:
         game_speed = crank + 4
         toast_speed += GRAVITY
         toast_y += toast_speed
-        obstacle_x -= game_speed
         score += 0.1
         toast_bottom = (toast_y + 50)
         if (toast_bottom >= GROUND_Y):
             toast_y = GROUND_Y - 50
             toast_speed = 0
             on_ground = True
-        if toast.colliderect(obstacle):
-            current = "game over"
-            if (score > high_score):
-                high_score = score
-                with open(SCORE_FILE, "w") as f:
-                    json.dump(int(high_score), f)
         for i in range(len(obstacles)):
             obstacles[i] -= game_speed
             if obstacles[i] <= -50:
                 obstacles[i] = max(obstacles) + random.randint(300, 700)
-        if obstacle_x <= -50:
-            obstacle_x = random.randint(300, 700)
+            block = pygame.Rect(obstacles[i], 400, 50, 50)
+            if toast.colliderect(block):
+                current = "game over"
+                if (score > high_score):
+                    high_score = score
+                    with open(SCORE_FILE, "w") as f:
+                        json.dump(int(high_score), f)
+
     textdraw(f"Score : {int(score)}", 100, 40, "white")
 
     if current == "menu":
