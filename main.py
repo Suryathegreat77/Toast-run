@@ -93,6 +93,18 @@ while running:
                 current = "paused"
             elif event.key == pygame.K_RETURN and (current == "menu" or current == "paused"):
                 current = "playing"
+        if event.type == pygame.MOUSEBUTTONDOWN:
+            if current == "menu" and knob.collidepoint(event.pos):
+                dragging = True
+        if event.type == pygame.MOUSEMOTION:
+                if dragging == True:
+                    knob.centerx = (event.pos[0])
+                    if knob.right > track.right:
+                        knob.right = track.right
+                    if knob.left < track.left:
+                        knob.left = track.left
+        if event.type == pygame.MOUSEBUTTONUP:
+            dragging = False
 
     screen.fill("skyblue")
     
