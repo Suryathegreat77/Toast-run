@@ -69,6 +69,8 @@ knob = pygame.Rect(212, 470, 30, 30)
 
 obstacles = [1100, 1600, 2100]
 
+death_timer = 0
+
 while running:
 
     for event in pygame.event.get():
@@ -147,6 +149,7 @@ while running:
             block = pygame.Rect(obstacles[i], 400, 50, 50)
             if toast.colliderect(block):
                 current = "game over"
+                death_timer = 30
                 if (score > high_score):
                     high_score = score
                     with open(SCORE_FILE, "w") as f:
@@ -173,7 +176,10 @@ while running:
 
     shake = 0
     if current == "playing":
-        shake = max((0, crank - 2) * 2)
+        shake = max((0, crank - 4) * 2)
+    if death_timer > 0:
+        shake = 20
+        death_timer -= 1
     window.fill("black")
     window.blit(screen, (random.randint(-shake, shake), random.randint(-shake, shake)))
     pygame.display.flip()
