@@ -24,7 +24,8 @@ def textdraw(text, x, y, color, alpha=255, scale=3):
 
     screen.blit(pic, rect)
 
-screen = pygame.display.set_mode((1024, 576))
+window = pygame.display.set_mode((1024, 576))
+screen = pygame.Surface((1024, 576))
 clock = pygame.time.Clock()
 title = pygame.display.set_caption("Toast run")
 
@@ -58,6 +59,7 @@ on_ground = False
 GROUND_Y  = 450
 GRAVITY = 1.2
 game_speed = 6
+ground_x = 0
 
 crank = 1
 dragging = False
@@ -114,6 +116,9 @@ while running:
     screen.fill("skyblue")
     ground = pygame.Rect(0, GROUND_Y, 1024, 126)
     pygame.draw.rect(screen, "saddlebrown", ground)
+
+    for x in range(ground_x - 80, 1024, 80):
+        pygame.draw.rect(screen, "sienna", (x, GROUND_Y, 10, 126))
     
     toast = pygame.Rect(100, toast_y, 50, 50)
     pygame.draw.rect(screen, "orange", toast)
@@ -123,6 +128,7 @@ while running:
     
     if current == "playing":
         game_speed = crank + 7
+        ground_x = ((ground_x - game_speed) % 80)
         toast_speed += GRAVITY
         toast_y += toast_speed
         score += 0.1
@@ -162,6 +168,11 @@ while running:
         textdraw("Press R To Restart", 512, 320, "white")
         textdraw(f"Best: {int(high_score)}", 512, 390, "white")
 
+    shake = 0
+    if current == "playing":
+        shake = max((0, crank - 2) * 2)
+    window.fill("black")
+    window.blit(screen, (random.randint(-shake, shake), random.randint(-shake, shake)))
     pygame.display.flip()
 
     clock.tick(60)
