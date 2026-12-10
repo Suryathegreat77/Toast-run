@@ -118,7 +118,8 @@ while running:
     sky_red = 135 + ((crank - 1) * 12)
     sky_green = 206 - ((crank - 1) * 18)
     sky_blue = 235 - ((crank - 1) * 20)
-    screen.fill((sky_red, sky_green, sky_blue)) 
+    screen.fill((sky_red, sky_green, sky_blue))
+    block_h = 50 + ((crank - 1) * 4)
     ground = pygame.Rect(0, GROUND_Y, 1024, 126)
     pygame.draw.rect(screen, "saddlebrown", ground)
 
@@ -129,7 +130,8 @@ while running:
     pygame.draw.rect(screen, "orange", toast)
     
     for x in obstacles:
-        pygame.draw.rect(screen, "pink", (pygame.Rect(x, 400, 50, 50)))
+        obstakle = pygame.Rect(x, (GROUND_Y - block_h), 50, block_h)
+        pygame.draw.rect(screen, "pink", obstakle)
     
     if current == "playing":
         game_speed = crank + 7
@@ -146,7 +148,7 @@ while running:
             obstacles[i] -= game_speed
             if obstacles[i] <= -50:
                 obstacles[i] = max(obstacles) + random.randint((game_speed * 45), (game_speed * 45 + 400))
-            block = pygame.Rect(obstacles[i], 400, 50, 50)
+            block = pygame.Rect(obstacles[i], (GROUND_Y - block_h), 50,block_h)
             if toast.colliderect(block):
                 current = "game over"
                 death_timer = 30
