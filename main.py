@@ -3,6 +3,7 @@ import random
 import json
 import sys
 import os
+from effects import random_effects
 
 pygame.init()
 
@@ -71,14 +72,23 @@ obstacles = [1100, 1600, 2100]
 
 death_timer = 0
 
+active_effect = None
+effect_timer = 0
+roll_time = 0
+roll_countdown = 600
+slot_name = ""
+jump_left = 1
+changes = {}
+
 while running:
 
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
             running = False
         if event.type == pygame.KEYDOWN:
-            if event.key == pygame.K_SPACE and on_ground == True and current == "playing":
+            if event.key == pygame.K_SPACE and jump_left > 0 and current == "playing":
                 toast_speed = -19
+                jump_left -= 1
                 on_ground = False
             elif event.key == pygame.K_r and current == "game over":
                 toast_y = 50
@@ -87,6 +97,13 @@ while running:
                 current = "playing"
                 score = 0
                 obstacles = [1100, 1600, 2100]
+                active_effect = None
+                effect_timer = 0
+                roll_time = 0
+                roll_countdown = 600
+                slot_name = ""
+                jump_left = 1
+                changes = {}
             elif event.key == pygame.K_ESCAPE and (current == "game over" or current == "paused"):
                 current = "menu"
                 toast_y = 50
@@ -94,6 +111,13 @@ while running:
                 on_ground = False
                 score = 0
                 obstacles = [1100, 1600, 2100]
+                active_effect = None
+                effect_timer = 0
+                roll_time = 0
+                roll_countdown = 600
+                slot_name = ""
+                jump_left = 1
+                changes = {}
             elif event.key == pygame.K_ESCAPE and current == "playing":
                 current = "paused"
             elif event.key == pygame.K_RETURN and (current == "menu" or current == "paused"):
@@ -115,6 +139,11 @@ while running:
         if event.type == pygame.MOUSEBUTTONUP:
             dragging = False
 
+    if active_effect is not None:
+        changes = active_effect["change"]
+    else:
+        changes = {}
+
     sky_red = 135 + ((crank - 1) * 12)
     sky_green = 206 - ((crank - 1) * 18)
     sky_blue = 235 - ((crank - 1) * 20)
@@ -134,20 +163,37 @@ while running:
         pygame.draw.rect(screen, "pink", obstakle)
     
     if current == "playing":
-        game_speed = crank + 7
+        game_speed = int((crank + 7) * changes.get("speed", 1))
         ground_x = ((ground_x - game_speed) % 80)
-        toast_speed += GRAVITY
+        toast_speed += GRAVITY * changes.get("gravity", 1)
         toast_y += toast_speed
-        score += 0.1
+        score += 0.1 * changes.get("score", 1)
         toast_bottom = (toast_y + 50)
+        if roll_time > 0:
+            roll_time -= 1
+            if roll_time % 5 == 0:
+                slot_name = random.choice(random_effects)["name"]
+            if roll_time == 0:
+                active_effect = random.choice(random_effects)
+                effect_timer = 480
+        elif effect_timer > 0:
+            effect_timer -= 1
+            if effect_timer == 0:
+                active_effect = None
+                roll_countdown = 600
+        else:
+            roll_countdown -= 1
+            if roll_countdown == 0:
+                roll_time = 90
         if (toast_bottom >= GROUND_Y):
             toast_y = GROUND_Y - 50
             toast_speed = 0
             on_ground = True
+            jump_left = changes.get("jumps", 1)
         for i in range(len(obstacles)):
             obstacles[i] -= game_speed
             if obstacles[i] <= -50:
-                obstacles[i] = max(obstacles) + random.randint((game_speed * 45), (game_speed * 45 + 400))
+                obstacles[i] = max(obstacles) + random.randint(((crank + 7) * 45), ((crank + 7) * 45 + 400))
             block = pygame.Rect(obstacles[i], (GROUND_Y - block_h), 50,block_h)
             if toast.colliderect(block):
                 current = "game over"
@@ -158,6 +204,16 @@ while running:
                         json.dump(int(high_score), f)
 
     textdraw(f"Score : {int(score)}", 100, 40, "white")
+
+    if current == "playing":
+        if roll_time > 0:
+            textdraw("ROLLING...." + slot_name, 512, 140, "yellow", scale = 4)
+        elif active_effect is not None:
+            seconds = effect_timer // 60 + 1
+            if active_effect["bool"]:
+                textdraw("+ " + active_effect["name"] + " " + str(seconds), 512, 140, "lightgreen", scale = 4)
+            else:
+                textdraw("- " + active_effect["name"] + "  " + str(seconds), 512, 140, "red", scale=4)
 
     if crank == 11 and current == "playing":
         if ((pygame.time.get_ticks() // 200) % 2) == 0:
@@ -182,7 +238,7 @@ while running:
 
     shake = 0
     if current == "playing":
-        shake = max((0, crank - 4) * 2)
+        shake = max(0, crank - 4) * 2
     if death_timer > 0:
         shake = 20
         death_timer -= 1
