@@ -113,7 +113,10 @@ while running:
         if event.type == pygame.MOUSEBUTTONUP:
             dragging = False
 
-    screen.fill("skyblue")
+    sky_red = 135 + ((crank - 1) * 12)
+    sky_green = 206 - ((crank - 1) * 18)
+    sky_blue = 235 - ((crank - 1) * 20)
+    screen.fill((sky_red, sky_green, sky_blue)) 
     ground = pygame.Rect(0, GROUND_Y, 1024, 126)
     pygame.draw.rect(screen, "saddlebrown", ground)
 
