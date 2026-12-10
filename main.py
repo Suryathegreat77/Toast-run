@@ -159,6 +159,10 @@ while running:
 
     textdraw(f"Score : {int(score)}", 100, 40, "white")
 
+    if crank == 11 and current == "playing":
+        if ((pygame.time.get_ticks() // 200) % 2) == 0:
+            textdraw("CRANKED TO 11 !!", 512, 100, "red", scale = 7)
+
     if current == "menu":
         textdraw("TOAST RUN", 512, 250, "lightyellow", scale=6)
         textdraw("Press ENTER To START the Game", 512, 320, "white")
