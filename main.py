@@ -80,6 +80,10 @@ slot_name = ""
 jump_left = 1
 changes = {}
 
+obstacle_img = pygame.image.load(resource_path("pictures/game_obstacle.png")).convert_alpha()
+obstacle_img = obstacle_img.subsurface(obstacle_img.get_bounding_rect()).copy()
+obstacle_img = pygame.transform.scale(obstacle_img, (200, 200))
+
 while running:
 
     for event in pygame.event.get():
@@ -149,6 +153,7 @@ while running:
     sky_blue = 235 - ((crank - 1) * 20)
     screen.fill((sky_red, sky_green, sky_blue))
     block_h = 50 + ((crank - 1) * 4)
+    block_w = block_h
     ground = pygame.Rect(0, GROUND_Y, 1024, 126)
     pygame.draw.rect(screen, "saddlebrown", ground)
 
@@ -160,7 +165,7 @@ while running:
     
     for x in obstacles:
         obstakle = pygame.Rect(x, (GROUND_Y - block_h), 50, block_h)
-        pygame.draw.rect(screen, "pink", obstakle)
+        screen.blit(pygame.transform.scale(obstacle_img, (block_w, block_h)), obstakle)
     
     if current == "playing":
         game_speed = int((crank + 7) * changes.get("speed", 1))
@@ -192,9 +197,9 @@ while running:
             jump_left = changes.get("jumps", 1)
         for i in range(len(obstacles)):
             obstacles[i] -= game_speed
-            if obstacles[i] <= -50:
+            if obstacles[i] <= -block_w:
                 obstacles[i] = max(obstacles) + random.randint(((crank + 7) * 45), ((crank + 7) * 45 + 400))
-            block = pygame.Rect(obstacles[i], (GROUND_Y - block_h), 50,block_h)
+            block = pygame.Rect(obstacles[i], (GROUND_Y - block_h), block_w,block_h)
             if toast.colliderect(block):
                 current = "game over"
                 death_timer = 30
