@@ -49,7 +49,7 @@ high_score = 0
 try:
     with open(SCORE_FILE) as f:
         high_score = json.load(f)
-except FileNotFoundError:
+except (FileNotFoundError, ValueError):
     pass
 
 current = "menu"
@@ -58,7 +58,7 @@ toast_y = 50
 toast_speed = 0
 on_ground = False
 GROUND_Y  = 450
-GRAVITY = 1.2
+GRAVITY = 1
 game_speed = 6
 ground_x = 0
 
@@ -68,7 +68,7 @@ dragging = False
 track = pygame.Rect(212, 480, 600, 10)
 knob = pygame.Rect(212, 470, 30, 30)
 
-obstacles = [1100, 1600, 2100]
+obstacles = [1100, 2100, 3100]
 
 death_timer = 0
 
@@ -102,7 +102,7 @@ while running:
             running = False
         if event.type == pygame.KEYDOWN:
             if event.key == pygame.K_SPACE and jump_left > 0 and current == "playing":
-                toast_speed = -24
+                toast_speed = -21
                 jump_left -= 1
                 on_ground = False
             elif event.key == pygame.K_r and current == "game over":
@@ -111,7 +111,7 @@ while running:
                 on_ground = False
                 current = "playing"
                 score = 0
-                obstacles = [1100, 1600, 2100]
+                obstacles = [1100, 2100, 3100]
                 active_effect = None
                 effect_timer = 0
                 roll_time = 0
@@ -125,7 +125,7 @@ while running:
                 toast_speed = 0
                 on_ground = False
                 score = 0
-                obstacles = [1100, 1600, 2100]
+                obstacles = [1100, 2100, 3100]
                 active_effect = None
                 effect_timer = 0
                 roll_time = 0
@@ -182,20 +182,24 @@ while running:
         screen.blit(pygame.transform.smoothscale(obstacle_img, (block_w, block_h)), obstakle)
     
     if current == "playing":
-        game_speed = int((crank + 7) * changes.get("speed", 1))
+        game_speed = int((crank + 4) * changes.get("speed", 1))
         ground_x = ((ground_x - game_speed) % 80)
         toast_speed += GRAVITY * changes.get("gravity", 1)
         toast_y += toast_speed
+        if toast_y < 0:
+            toast_y = 0
+            toast_speed = 0
         score += 0.1 * changes.get("score", 1)
         toast_bottom = (toast_y + 200)
         run_distance += game_speed
         if roll_time > 0:
             roll_time -= 1
-            if roll_time % 5 == 0:
-                slot_name = random.choice(random_effects)["name"]
-            if roll_time == 0:
-                active_effect = random.choice(random_effects)
-                effect_timer = 480
+            if roll_time % 5 == 0 and roll_time > 0:
+                slot = random.choice(random_effects)
+                slot_name = slot["name"]
+                if roll_time == 0:
+                    active_effect = slot
+                    effect_timer = 480
         elif effect_timer > 0:
             effect_timer -= 1
             if effect_timer == 0:
@@ -210,11 +214,11 @@ while running:
             toast_speed = 0
             on_ground = True
             jump_left = changes.get("jumps", 1)
-        toast_hit = pygame.Rect(150, (toast_y + 30), 90, 160)
+        toast_hit = pygame.Rect(165, (toast_y + 30), 60, 160)
         for i in range(len(obstacles)):
             obstacles[i] -= game_speed
             if obstacles[i] <= -block_w:
-                obstacles[i] = max(obstacles) + random.randint(((crank + 7) * 60), (((crank + 7) * 60) + 400))
+                obstacles[i] = max(obstacles) + random.randint(((crank + 4) * 60), (((crank + 4) * 60) + 400))
             block = pygame.Rect((obstacles[i] + 30), ((GROUND_Y - block_h) + 15), (block_w - 60),block_h - 15)
             if toast_hit.colliderect(block):
                 current = "game over"
@@ -238,7 +242,7 @@ while running:
 
     if crank == 11 and current == "playing" and score < 12:
         if ((pygame.time.get_ticks() // 200) % 2) == 0:
-            textdraw("CRANKED TO 11 !!", 512, 100, "red", scale = 7)
+            textdraw("CRANKED TO 11 !!", 512, 100, "yellow", scale = 7)
 
     if current == "menu":
         textdraw("TOAST RUN", 512, 250, "lightyellow", scale=9)
@@ -253,7 +257,7 @@ while running:
         textdraw("Press EnTER To CONtInUe", 512, 400, "white")
 
     if current == "game over":
-        textdraw("ReTRoCrOW ATE You !", 512, 250, "red", scale= 6)
+        textdraw("ReTRoCrOW ATE You !", 512, 250, "yellow", scale= 6)
         textdraw("Press R To Restart", 512, 320, "white")
         textdraw(f"Best: {int(high_score)}", 512, 390, "white")
 
