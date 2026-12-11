@@ -58,7 +58,7 @@ toast_y = 50
 toast_speed = 0
 on_ground = False
 GROUND_Y  = 450
-GRAVITY = 1
+GRAVITY = 0.9
 game_speed = 6
 ground_x = 0
 
@@ -163,7 +163,7 @@ while running:
     sky_green = 206 - ((crank - 1) * 18)
     sky_blue = 235 - ((crank - 1) * 20)
     screen.fill((sky_red, sky_green, sky_blue))
-    block_h = 130 + ((crank - 1) * 4)
+    block_h = 100 + ((crank - 1) * 10)
     block_w = block_h
     ground = pygame.Rect(0, GROUND_Y, 1024, 126)
     pygame.draw.rect(screen, "saddlebrown", ground)
@@ -197,9 +197,9 @@ while running:
             if roll_time % 5 == 0 and roll_time > 0:
                 slot = random.choice(random_effects)
                 slot_name = slot["name"]
-                if roll_time == 0:
-                    active_effect = slot
-                    effect_timer = 480
+            if roll_time == 0:
+                active_effect = slot
+                effect_timer = 480
         elif effect_timer > 0:
             effect_timer -= 1
             if effect_timer == 0:
