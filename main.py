@@ -82,7 +82,7 @@ changes = {}
 
 obstacle_img = pygame.image.load(resource_path("pictures/game_obstacle.png")).convert_alpha()
 obstacle_img = obstacle_img.subsurface(obstacle_img.get_bounding_rect()).copy()
-obstacle_img = pygame.transform.scale(obstacle_img, (200, 200))
+obstacle_img = pygame.transform.smoothscale(obstacle_img, (200, 200))
 
 while running:
 
@@ -152,7 +152,7 @@ while running:
     sky_green = 206 - ((crank - 1) * 18)
     sky_blue = 235 - ((crank - 1) * 20)
     screen.fill((sky_red, sky_green, sky_blue))
-    block_h = 50 + ((crank - 1) * 4)
+    block_h = 70 + ((crank - 1) * 4)
     block_w = block_h
     ground = pygame.Rect(0, GROUND_Y, 1024, 126)
     pygame.draw.rect(screen, "saddlebrown", ground)
@@ -165,7 +165,7 @@ while running:
     
     for x in obstacles:
         obstakle = pygame.Rect(x, (GROUND_Y - block_h), 50, block_h)
-        screen.blit(pygame.transform.scale(obstacle_img, (block_w, block_h)), obstakle)
+        screen.blit(pygame.transform.smoothscale(obstacle_img, (block_w, block_h)), obstakle)
     
     if current == "playing":
         game_speed = int((crank + 7) * changes.get("speed", 1))
@@ -199,7 +199,7 @@ while running:
             obstacles[i] -= game_speed
             if obstacles[i] <= -block_w:
                 obstacles[i] = max(obstacles) + random.randint(((crank + 7) * 45), ((crank + 7) * 45 + 400))
-            block = pygame.Rect(obstacles[i], (GROUND_Y - block_h), block_w,block_h)
+            block = pygame.Rect((obstacles[i] + 15), ((GROUND_Y - block_h) + 15), (block_w - 30),block_h - 15)
             if toast.colliderect(block):
                 current = "game over"
                 death_timer = 30
@@ -220,7 +220,7 @@ while running:
             else:
                 textdraw("- " + active_effect["name"] + "  " + str(seconds), 512, 140, "red", scale=4)
 
-    if crank == 11 and current == "playing":
+    if crank == 11 and current == "playing" and score < 12:
         if ((pygame.time.get_ticks() // 200) % 2) == 0:
             textdraw("CRANKED TO 11 !!", 512, 100, "red", scale = 7)
 
