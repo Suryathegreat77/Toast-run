@@ -82,7 +82,18 @@ changes = {}
 
 obstacle_img = pygame.image.load(resource_path("pictures/game_obstacle.png")).convert_alpha()
 obstacle_img = obstacle_img.subsurface(obstacle_img.get_bounding_rect()).copy()
-obstacle_img = pygame.transform.smoothscale(obstacle_img, (200, 200))
+obstacle_img = pygame.transform.smoothscale(obstacle_img, (400, 400))
+
+toast_run1 = pygame.image.load(resource_path("pictures/toast_run1.png")).convert_alpha()
+toast_run1 = pygame.transform.smoothscale(toast_run1, (200, 200))
+toast_run2 = pygame.image.load(resource_path("pictures/toast_run2.png")).convert_alpha()
+toast_run2 = pygame.transform.smoothscale(toast_run2, (200, 200))
+toast_jump = pygame.image.load(resource_path("pictures/toast_jump.png")).convert_alpha()
+toast_jump = pygame.transform.smoothscale(toast_jump, (200, 200))
+
+toast_run = [toast_run1, toast_run2]
+
+run_distance = 0
 
 while running:
 
@@ -91,7 +102,7 @@ while running:
             running = False
         if event.type == pygame.KEYDOWN:
             if event.key == pygame.K_SPACE and jump_left > 0 and current == "playing":
-                toast_speed = -19
+                toast_speed = -24
                 jump_left -= 1
                 on_ground = False
             elif event.key == pygame.K_r and current == "game over":
@@ -152,7 +163,7 @@ while running:
     sky_green = 206 - ((crank - 1) * 18)
     sky_blue = 235 - ((crank - 1) * 20)
     screen.fill((sky_red, sky_green, sky_blue))
-    block_h = 70 + ((crank - 1) * 4)
+    block_h = 130 + ((crank - 1) * 4)
     block_w = block_h
     ground = pygame.Rect(0, GROUND_Y, 1024, 126)
     pygame.draw.rect(screen, "saddlebrown", ground)
@@ -160,11 +171,14 @@ while running:
     for x in range(ground_x - 80, 1024, 80):
         pygame.draw.rect(screen, "sienna", (x, GROUND_Y, 10, 126))
     
-    toast = pygame.Rect(100, toast_y, 50, 50)
-    pygame.draw.rect(screen, "orange", toast)
-    
+    toast = pygame.Rect(100, toast_y, 200, 200)
+    if on_ground == False:
+        screen.blit(toast_jump, toast)
+    else:
+        screen.blit(toast_run[(run_distance // 60) % 2], toast)
+
     for x in obstacles:
-        obstakle = pygame.Rect(x, (GROUND_Y - block_h), 50, block_h)
+        obstakle = pygame.Rect(x, (GROUND_Y - block_h), block_w, block_h)
         screen.blit(pygame.transform.smoothscale(obstacle_img, (block_w, block_h)), obstakle)
     
     if current == "playing":
@@ -173,7 +187,8 @@ while running:
         toast_speed += GRAVITY * changes.get("gravity", 1)
         toast_y += toast_speed
         score += 0.1 * changes.get("score", 1)
-        toast_bottom = (toast_y + 50)
+        toast_bottom = (toast_y + 200)
+        run_distance += game_speed
         if roll_time > 0:
             roll_time -= 1
             if roll_time % 5 == 0:
@@ -191,16 +206,17 @@ while running:
             if roll_countdown == 0:
                 roll_time = 90
         if (toast_bottom >= GROUND_Y):
-            toast_y = GROUND_Y - 50
+            toast_y = GROUND_Y - 200
             toast_speed = 0
             on_ground = True
             jump_left = changes.get("jumps", 1)
+        toast_hit = pygame.Rect(150, (toast_y + 30), 90, 160)
         for i in range(len(obstacles)):
             obstacles[i] -= game_speed
             if obstacles[i] <= -block_w:
-                obstacles[i] = max(obstacles) + random.randint(((crank + 7) * 45), ((crank + 7) * 45 + 400))
-            block = pygame.Rect((obstacles[i] + 15), ((GROUND_Y - block_h) + 15), (block_w - 30),block_h - 15)
-            if toast.colliderect(block):
+                obstacles[i] = max(obstacles) + random.randint(((crank + 7) * 60), (((crank + 7) * 60) + 400))
+            block = pygame.Rect((obstacles[i] + 30), ((GROUND_Y - block_h) + 15), (block_w - 60),block_h - 15)
+            if toast_hit.colliderect(block):
                 current = "game over"
                 death_timer = 30
                 if (score > high_score):
@@ -225,19 +241,19 @@ while running:
             textdraw("CRANKED TO 11 !!", 512, 100, "red", scale = 7)
 
     if current == "menu":
-        textdraw("TOAST RUN", 512, 250, "lightyellow", scale=6)
+        textdraw("TOAST RUN", 512, 250, "lightyellow", scale=9)
         textdraw("Press ENTER To START the Game", 512, 320, "white")
         pygame.draw.rect(screen, "red", track)
         pygame.draw.rect(screen, "black", knob)
         textdraw(f"CRANK: {crank}", 512, 420, "white")
 
     if current == "paused":
-        textdraw("GamE PauSeD !", 512, 250, "lightyellow")
+        textdraw("GamE PauSeD !", 512, 250, "lightyellow", scale = 6)
         textdraw("Press ESC to REturN TO MenU", 512, 320, "white")
         textdraw("Press EnTER To CONtInUe", 512, 400, "white")
 
     if current == "game over":
-        textdraw("GAme OvER !", 512, 250, "red")
+        textdraw("ReTRoCrOW ATE You !", 512, 250, "red", scale= 6)
         textdraw("Press R To Restart", 512, 320, "white")
         textdraw(f"Best: {int(high_score)}", 512, 390, "white")
 
