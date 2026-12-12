@@ -46,5 +46,6 @@ python main.py
 - I drew the toast and RetroCrow on paper myself, took photos, and the paper background was removed with a small python script.
 - I made the music and sounds myself. none of the art or audio is AI generated.
 - the game is made with python and [pygame-ce](https://pyga.me).
+- Used Ai to understand the pygame functions 
 
 thanks for playing! :)
