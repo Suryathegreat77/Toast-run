@@ -95,6 +95,16 @@ toast_run = [toast_run1, toast_run2]
 
 run_distance = 0
 
+menu_song = "sounds/menu.wav"
+game_song = "sounds/playing.wav"
+gameover_sound = pygame.mixer.Sound(resource_path("sounds/game_over.wav"))
+jump_sound = pygame.mixer.Sound(resource_path("sounds/jump.wav"))
+song = ""
+
+pygame.mixer.music.set_volume(1)
+gameover_sound.set_volume(0.4)
+jump_sound.set_volume(0.8)
+
 while running:
 
     for event in pygame.event.get():
@@ -105,6 +115,7 @@ while running:
                 toast_speed = -21
                 jump_left -= 1
                 on_ground = False
+                jump_sound.play()
             elif event.key == pygame.K_r and current == "game over":
                 toast_y = 50
                 toast_speed = 0
@@ -158,6 +169,24 @@ while running:
         changes = active_effect["change"]
     else:
         changes = {}
+
+    if  current == "menu" and song != "menu":
+        pygame.mixer.music. load(resource_path(menu_song))
+        pygame.mixer.music.play(-1)
+        song = "menu"
+    if current == "playing" and song != "game":
+        pygame.mixer.music.load(resource_path(game_song))
+        pygame.mixer.music.set_volume(0.4 + crank * 0.05)
+        pygame.mixer.music.play(-1)
+        song = "game"
+    if current == "game over" and song != "over":
+        pygame.mixer.music.stop()
+        gameover_sound.play()
+        song = "over"
+    if current == "paused":
+        pygame.mixer.music.pause()
+    else:
+        pygame.mixer.music.unpause()
 
     sky_red = 135 + ((crank - 1) * 12)
     sky_green = 206 - ((crank - 1) * 18)
